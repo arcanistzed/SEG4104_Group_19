@@ -95,3 +95,9 @@ python -m pytest -q --cov=scheduler --cov=hr_import --cov-branch --cov-report=te
 
 See [Sections 11.1 and 11.2](reports/sections-11.1-11.2.md) for the verification
 commands, results, and benchmark scope.
+
+## Documentation
+
+- [Software components](docs/COMPONENTS.md)
+- [System architecture](docs/ARCHITECTURE.md)
+- [Development methodology](docs/METHODOLOGY.md)
