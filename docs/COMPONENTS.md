@@ -11,6 +11,7 @@
 | Scheduling solver | `scheduler/solver.py` | Enforce staffing, hours, overlap, rest, and consecutive-day constraints with CP-SAT. | Google OR-Tools, input data classes |
 | Demo fixture | `scheduler/demo.py` | Add synthetic scheduling inputs to a disposable in-memory copy of the fictional HR database. | SQLite |
 | Command-line interface | `scheduler/__main__.py` | Parse the database, store, week, and demo options and print assignments and timings. | Input loader, demo fixture, solver |
+| Packaged demonstration | `container_demo.py`, `Dockerfile` | Import the bundled fictional sample into a temporary database and run the fixed store-week as an unprivileged container user. | Python 3.13, `requirements-runtime.txt`, importer, scheduler |
 | Automated tests | `import/test_hr_import.py`, `tests/test_solver.py` | Check validation rules, scheduling constraints, and importer-to-CLI integration. | pytest, pytest-cov, OR-Tools |
 | Project risk simulation | `S12_3_Simulation/shiftsync_simulation/monte_carlo.py` | Sample project activity durations and save completion-risk results and plots. | NumPy, Matplotlib |
 | Design diagrams | `dfd/`, `pipeline/`, `data/erd_*.dot` | Describe context, data flow, the import pipeline, and the relational model. | Graphviz, Matplotlib for the pipeline generator |
