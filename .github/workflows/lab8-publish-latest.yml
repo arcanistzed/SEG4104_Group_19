@@ -1,0 +1,39 @@
+name: Publish the Lab 8 latest tag
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-latest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Authenticate for this publication run
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_LAB8_TEMP }}
+        run: |
+          test -n "$DOCKERHUB_TOKEN"
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username arcanistzed --password-stdin
+      - name: Alias the verified release and verify a fresh pull
+        run: |
+          set -o pipefail
+          docker pull arcanistzed/shiftsync-lab8:1.0
+          docker tag arcanistzed/shiftsync-lab8:1.0 arcanistzed/shiftsync-lab8:latest
+          docker push arcanistzed/shiftsync-lab8:latest
+          docker image rm arcanistzed/shiftsync-lab8:1.0 arcanistzed/shiftsync-lab8:latest
+          docker pull arcanistzed/shiftsync-lab8:latest
+          docker image inspect arcanistzed/shiftsync-lab8:latest --format '{{json .RepoDigests}}'
+          docker run --rm arcanistzed/shiftsync-lab8:latest | tee latest-demo.txt
+          grep -F 'OPTIMAL' latest-demo.txt
+          grep -F '21 assignments' latest-demo.txt
+          test "$(grep -c '^2026-12-' latest-demo.txt)" -eq 21
+      - name: Remove the runner's registry login
+        if: always()
+        run: docker logout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latest-demo-evidence
+          path: latest-demo.txt
+          retention-days: 7

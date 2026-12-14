@@ -123,3 +123,16 @@ the application was deployed or used by a real store on that date.
 The `Lab 8 container verification` Actions workflow builds and tests an image
 artifact when dispatched with an empty `image_ref`. Dispatch it with a Docker Hub
 image reference to verify a fresh registry pull and a standalone run.
+
+The verified image is published at
+[arcanistzed/shiftsync-lab8](https://hub.docker.com/r/arcanistzed/shiftsync-lab8).
+Run the versioned release with:
+
+```sh
+docker pull arcanistzed/shiftsync-lab8:1.0
+docker run --rm arcanistzed/shiftsync-lab8:1.0
+```
+
+The `Publish the Lab 8 latest tag` workflow can alias that verified release and
+test a fresh pull of `latest`. It requires a temporary `DOCKERHUB_LAB8_TEMP`
+repository secret. No registry credential is committed to this repository.
