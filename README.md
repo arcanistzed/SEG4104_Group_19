@@ -101,3 +101,25 @@ commands, results, and benchmark scope.
 - [Software components](docs/COMPONENTS.md)
 - [System architecture](docs/ARCHITECTURE.md)
 - [Development methodology](docs/METHODOLOGY.md)
+
+## Container demonstration
+
+Build and run the same fictional store-week in a container:
+
+```sh
+docker build -t shiftsync:1.0 .
+docker run --rm shiftsync:1.0
+```
+
+The image includes the Python runtime, OR-Tools, importer, SQL schema, scheduler,
+and fictional HR sample. It runs as the unprivileged `shiftsync` user and creates
+a temporary database. No host files, database service, or port mapping is needed
+because the current application is a command-line prototype.
+
+The fixed demonstration week is December 7, 2026. A successful run reports
+`OPTIMAL` and 21 assignments. This is a reproducible fixture, not a claim that
+the application was deployed or used by a real store on that date.
+
+The `Lab 8 container verification` Actions workflow builds and tests an image
+artifact when dispatched with an empty `image_ref`. Dispatch it with a Docker Hub
+image reference to verify a fresh registry pull and a standalone run.

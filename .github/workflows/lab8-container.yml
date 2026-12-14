@@ -1,0 +1,69 @@
+name: Lab 8 container verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_ref:
+        description: "Published image to pull and run. Leave empty to build an image artifact."
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: inputs.image_ref == ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run the existing test suite
+        run: |
+          python -m pip install -r requirements-solver.txt
+          python -m pytest -q --cov=scheduler --cov=hr_import --cov-branch --cov-report=term-missing
+      - name: Build and run the packaged demo
+        run: |
+          set -o pipefail
+          docker build -t shiftsync:1.0 .
+          docker run --rm shiftsync:1.0 | tee demo-output.txt
+          grep -F 'OPTIMAL' demo-output.txt
+          grep -F '21 assignments' demo-output.txt
+          test "$(grep -c '^2026-12-' demo-output.txt)" -eq 21
+          docker image inspect shiftsync:1.0 --format '{{.Config.User}}' | grep -Fx shiftsync
+      - name: Export the verified image
+        run: docker save shiftsync:1.0 | gzip > shiftsync-image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shiftsync-image
+          path: |
+            shiftsync-image.tar.gz
+            demo-output.txt
+          retention-days: 7
+
+  verify-published:
+    if: inputs.image_ref != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull and run the published image on a fresh runner
+        env:
+          IMAGE_REF: ${{ inputs.image_ref }}
+        run: |
+          set -o pipefail
+          if docker image inspect "$IMAGE_REF" >/dev/null 2>&1; then
+            docker image rm "$IMAGE_REF"
+          fi
+          docker pull "$IMAGE_REF"
+          docker image inspect "$IMAGE_REF" --format '{{json .RepoDigests}}'
+          docker run --rm "$IMAGE_REF" | tee published-demo.txt
+          grep -F 'OPTIMAL' published-demo.txt
+          grep -F '21 assignments' published-demo.txt
+          test "$(grep -c '^2026-12-' published-demo.txt)" -eq 21
+      - uses: actions/upload-artifact@v4
+        with:
+          name: published-demo-evidence
+          path: published-demo.txt
+          retention-days: 7
